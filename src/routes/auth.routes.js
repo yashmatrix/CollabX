@@ -8,7 +8,6 @@ import {
     logoutUser,
     getCurrentUser,
     updateAvatar,
-    updateCoverImage,
 } from "../controllers/user.controller.js";
 
 const router = Router();

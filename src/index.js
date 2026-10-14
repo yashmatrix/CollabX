@@ -8,8 +8,10 @@ import http from "http";
 import { Server } from "socket.io";
 import passport from "./config/passport.js";
 import authRoutes from "./routes/auth.routes.js";
-// import projectRoutes from "./routes/projects.js";
-// import { requireAuth } from "./middlewares/requireAuth.js";
+import projectRoutes from "./routes/project.routes.js";
+import fileRoutes from "./routes/file.routes.js";
+import executionRoutes from "./routes/execution.routes.js";
+import { initExecution } from "./controllers/execution.controller.js";
 import connectDB from "./db/index.js"
 
 
@@ -38,7 +40,9 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 app.use("/auth", authRoutes);
-// app.use("/api/projects", requireAuth, projectRoutes);
+app.use("/api/projects", projectRoutes);
+app.use("/api/files", fileRoutes);
+app.use("/api/execute", executionRoutes);
 
 app.get("/", (req, res) => {
   res.send("CollabX API is running...");
@@ -49,6 +53,9 @@ const server = http.createServer(app);
 const io = new Server(server, {
   cors: { origin: process.env.CLIENT_URL, credentials: true },
 });
+
+// Initialize execution controller with socket.io instance
+initExecution(io);
 
 const wrap = (mw) => (socket, next) => mw(socket.request, {}, next);
 io.use(wrap(sessionMiddleware));
