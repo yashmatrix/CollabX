@@ -59,19 +59,11 @@ export function LandingPage() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  useEffect(() => {
-    const video = document.querySelector<HTMLVideoElement>('.hero-video');
-    if (!video) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { video.pause(); video.removeAttribute('autoplay'); return; }
-    const observer = new IntersectionObserver(entries => { if (entries[0].isIntersecting) void video.play().catch(() => undefined); else video.pause(); });
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, []);
   const dismissCookie = () => { localStorage.setItem('collabx-cookie-ok', 'yes'); setCookieVisible(false); };
   return <>
     <main id="main-content">
       <section className="landing-hero" id="top">
-        <div className="hero-backdrop"><video className="hero-video" muted loop playsInline autoPlay poster="/assets/hero-poster.jpeg" preload="metadata"><source src="/assets/hero-video.mp4" type="video/mp4"/></video><div className="hero-gradient"/><div className="hero-dot-grid"/></div>
+        <div className="hero-backdrop"><div className="hero-poster-art" aria-hidden="true"/><div className="hero-gradient"/><div className="hero-dot-grid"/></div>
         <div className="landing-container hero-content-grid"><div className="hero-copy"><Reveal><span className="eyebrow hero-eyebrow"><span className="eyebrow-dot"/> A workspace that moves with you</span><h1><span>Code together.</span><span>Stay in sync.</span></h1><p>A browser editor with live cursors, chat and voice, so your team never leaves.</p><div className="hero-actions"><Link className="button button-primary button-lg" to="/signup">Start a room <ArrowRight size={17}/></Link><a className="hero-secondary" href="#story">See how it works <ArrowDown size={15}/></a></div><div className="hero-proof"><div className="proof-avatars"><span>A</span><span>M</span><span>S</span><b>+</b></div><span>One tab. Whole team.</span></div></Reveal></div>
           <Reveal className="hero-preview-wrap" delay={120}><EditorPreview/></Reveal>
         </div>
