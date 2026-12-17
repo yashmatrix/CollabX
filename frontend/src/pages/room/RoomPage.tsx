@@ -35,7 +35,7 @@ export function RoomPage() {
   const firstPath = Object.keys(files)[0] || 'src/index.js';
   const [selectedFile, setSelectedFile] = useState(firstPath);
   const [tabs, setTabs] = useState<string[]>([firstPath]);
-  const [output, setOutput] = useState([{ text: 'Ready. Run your code to see shared output.', tone: 'muted' as const }]);
+  const [output, setOutput] = useState<Array<{ text: string; tone?: 'muted' | 'success' | 'error' | 'accent' }>>([{ text: 'Ready. Run your code to see shared output.', tone: 'muted' }]);
   const [history, setHistory] = useState<string[]>([]);
   const [running, setRunning] = useState(false);
   const [terminalExpanded, setTerminalExpanded] = useState(false);
