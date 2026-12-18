@@ -36,7 +36,14 @@ const userSchema = new Schema(
         },
         password: {
             type: String,
-            required: [true, 'Password is required']
+            // Local accounts must have a password. Google accounts authenticate
+            // with googleId and never receive one.
+            required: [
+                function () {
+                    return !this.googleId;
+                },
+                "Password is required",
+            ],
         },
         refreshToken: {
             type: String

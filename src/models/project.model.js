@@ -2,7 +2,7 @@ import mongoose, {Schema} from "mongoose";
 import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
 import { nanoid } from 'nanoid';
 
-export const ROLES = ['Editor', 'Viewer']
+export const ROLES = ['editor', 'viewer']
 
 const collaboratorSchema = new Schema(
     {

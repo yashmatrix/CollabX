@@ -4,6 +4,20 @@ import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import bcrypt from "bcrypt";
 import { User } from "../models/user.model.js";
 
+// username is required and unique. Google does not provide one, so derive a
+// stable handle from the email plus the end of the Google id.
+function usernameFromGoogleProfile(profile) {
+  const email = profile.emails?.[0]?.value || "";
+  const local = email.split("@")[0] || profile.displayName || "user";
+  const base =
+    local
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "")
+      .slice(0, 20) || "user";
+  const suffix = String(profile.id).slice(-6);
+  return `${base}${suffix}`;
+}
+
 // --- Local: username + password ---
 passport.use(
   new LocalStrategy(async (username, password, done) => {
@@ -31,12 +45,37 @@ passport.use(
     },
     async (accessToken, refreshToken, profile, done) => {
       try {
+        const email = profile.emails?.[0]?.value?.toLowerCase();
         let user = await User.findOne({ googleId: profile.id });
+
+        // Same email already registered locally: attach Google instead of
+        // creating a second user.
+        if (!user && email) {
+          const existing = await User.findOne({ email });
+          if (existing?.googleId && existing.googleId !== profile.id) {
+            return done(null, false, {
+              message: "Email is already linked to another Google account",
+            });
+          }
+          if (existing && !existing.googleId) {
+            existing.googleId = profile.id;
+            if (!existing.avatar && profile.photos?.[0]?.value) {
+              existing.avatar = profile.photos[0].value;
+            }
+            await existing.save();
+          }
+          user = existing;
+        }
+
         if (!user) {
+          if (!email) {
+            return done(new Error("Google account has no email"));
+          }
           user = await User.create({
             googleId: profile.id,
-            email: profile.emails?.[0]?.value,
-            displayName: profile.displayName,
+            email,
+            username: usernameFromGoogleProfile(profile),
+            displayName: profile.displayName || email,
             avatar: profile.photos?.[0]?.value,
           });
         }

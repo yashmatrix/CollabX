@@ -20,7 +20,7 @@ app.set("trust proxy", 1); // needed behind Render/Nginx for secure cookies
 
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
-app.use(express.urlencoded({ extended: true })); // Parses URL-encoded payloads (like HTML form data)
+app.use(express.urlencoded({ extended: true }));  
 
 export const sessionMiddleware = session({
   secret: process.env.SESSION_SECRET,
